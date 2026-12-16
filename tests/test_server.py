@@ -66,8 +66,11 @@ def test_err_surfaces_structured_fields():
     assert out["request_id"] == "rid"
     assert out["recharge_url"].endswith("/console/recharge")
     assert "充值" in out["next_action"]
+    assert "禁止" in out["next_action"]
     assert out["recharge_url"] in out["next_action"]
     assert out["recharge_url"] in out["error"]
+    assert out.get("fallback_forbidden") is True
+    assert out["retryable"] is False
 
 
 def test_err_non_balance_unchanged():
@@ -139,6 +142,7 @@ def test_content_bidword_passes_filters(monkeypatch):
 
 
 def test_no_content_hot_rank_tool():
+    """平台热搜榜已下线：stdio MCP 不得再暴露 content_hot_rank。"""
     assert not hasattr(s, "content_hot_rank")
 
 

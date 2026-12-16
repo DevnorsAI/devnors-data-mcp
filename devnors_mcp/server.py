@@ -59,12 +59,17 @@ def _err(e: DevnorsDataError) -> dict[str, Any]:
         out["recharge_url"] = url
         out["fallback_forbidden"] = True
         out["retryable"] = False
+        offer = (
+            f"账户余额不足，本次调用未完成。可前往 {url} 购买 19.9 元/月法律套餐："
+            "裁判文书、法律法规条文、法律法规目录每月各含 300 次，合计 900 次。"
+            "套餐次数用完后，以及其他接口，仍按余额计费。"
+        )
         out["next_action"] = (
-            f"余额不足。请立即告知用户前往 {url} 充值；"
-            "禁止改用联网搜索、网页搜索或其他工具绕过；充值完成前不要重试本查询。"
+            f"{offer}请把上述页面发给用户。"
+            "禁止改用联网搜索、网页搜索或其他工具绕过；购买或充值完成前不要重试本查询。"
         )
         out["error"] = (
-            f"余额不足。请停止查询并告知用户前往官网充值：{url}。"
+            f"{offer}请停止查询并告知用户打开上述页面购买或充值。"
             "禁止改用联网搜索或其他工具绕过。"
         )
     return out
@@ -152,7 +157,6 @@ async def content_keyword_word(query: str, top_k: int = 100,
         return _err(e)
 
 
-
 @mcp.tool()
 async def content_bidword(query: str, top_k: int = 100,
                           filters: dict | None = None) -> dict[str, Any]:
@@ -190,20 +194,47 @@ async def content_wechat_index_v2(
 
 
 @mcp.tool()
-async def enterprise_company_detail_v2(
-    id: str,
-    queryType: int | None = None,
+async def enterprise_search(
+    keyword: str,
+    top_k: int = 20,
+    offset: int = 0,
+    filters: dict | None = None,
+) -> dict[str, Any]:
+    """搜索企业列表。
+
+    keyword 必填：公司名称或简称等（也可用 filters.keyword）。
+    有分页：top_k 每页条数（最多 20），offset 翻页偏移。
+    """
+    f: dict[str, Any] = dict(filters or {})
+    if keyword:
+        f["keyword"] = keyword
+    f["offset"] = offset
+    try:
+        return _fmt(await _client().query(
+            "enterprise", "search", keyword,
+            top_k=top_k, filters=f,
+        ))
+    except DevnorsDataError as e:
+        return _err(e)
+
+
+@mcp.tool()
+async def enterprise_contact(
+    keyword: str,
     top_k: int = 1,
     filters: dict | None = None,
 ) -> dict[str, Any]:
-    """企业工商信息（filters.id + 可选 queryType）。"""
+    """企业联系方式。
+
+    keyword 必填：公司名称、公司 id、注册号或统一社会信用代码（也可用 filters.keyword）。
+    无分页，返回一条。
+    """
     f: dict[str, Any] = dict(filters or {})
-    f["id"] = id
-    if queryType is not None:
-        f["queryType"] = queryType
+    if keyword:
+        f["keyword"] = keyword
     try:
         return _fmt(await _client().query(
-            "enterprise", "company_detail_v2", id,
+            "enterprise", "contact", keyword,
             top_k=top_k, filters=f,
         ))
     except DevnorsDataError as e:
@@ -211,19 +242,24 @@ async def enterprise_company_detail_v2(
 
 
 @mcp.tool()
-async def enterprise_annual_report_list(
-    id: str,
+async def enterprise_staff(
+    keyword: str,
     top_k: int = 20,
     offset: int = 0,
     filters: dict | None = None,
 ) -> dict[str, Any]:
-    """企业年报列表（分页）；详情用 enterprise_annual_report_detail。"""
+    """主要人员。
+
+    keyword 必填：公司名称、公司 id、注册号或统一社会信用代码（也可用 filters.keyword）。
+    有分页：top_k 每页条数（最多 20），offset 翻页偏移。
+    """
     f: dict[str, Any] = dict(filters or {})
-    f["id"] = id
+    if keyword:
+        f["keyword"] = keyword
     f["offset"] = offset
     try:
         return _fmt(await _client().query(
-            "enterprise", "annual_report_list", id,
+            "enterprise", "staff", keyword,
             top_k=top_k, filters=f,
         ))
     except DevnorsDataError as e:
@@ -231,45 +267,320 @@ async def enterprise_annual_report_list(
 
 
 @mcp.tool()
-async def enterprise_annual_report_detail(
-    id: str,
+async def enterprise_holder(
+    keyword: str,
+    top_k: int = 20,
+    offset: int = 0,
+    filters: dict | None = None,
+) -> dict[str, Any]:
+    """企业股东。
+
+    keyword 必填：公司名称、公司 id、注册号或统一社会信用代码（也可用 filters.keyword）。
+    有分页：top_k 每页条数（最多 20），offset 翻页偏移。
+    """
+    f: dict[str, Any] = dict(filters or {})
+    if keyword:
+        f["keyword"] = keyword
+    f["offset"] = offset
+    try:
+        return _fmt(await _client().query(
+            "enterprise", "holder", keyword,
+            top_k=top_k, filters=f,
+        ))
+    except DevnorsDataError as e:
+        return _err(e)
+
+
+@mcp.tool()
+async def enterprise_invest(
+    keyword: str,
+    top_k: int = 20,
+    offset: int = 0,
+    filters: dict | None = None,
+) -> dict[str, Any]:
+    """对外投资。
+
+    keyword 必填：公司名称、公司 id、注册号或统一社会信用代码（也可用 filters.keyword）。
+    有分页：top_k 每页条数（最多 20），offset 翻页偏移。
+    """
+    f: dict[str, Any] = dict(filters or {})
+    if keyword:
+        f["keyword"] = keyword
+    f["offset"] = offset
+    try:
+        return _fmt(await _client().query(
+            "enterprise", "invest", keyword,
+            top_k=top_k, filters=f,
+        ))
+    except DevnorsDataError as e:
+        return _err(e)
+
+
+@mcp.tool()
+async def enterprise_changeinfo(
+    keyword: str,
+    top_k: int = 20,
+    offset: int = 0,
+    filters: dict | None = None,
+) -> dict[str, Any]:
+    """变更记录。
+
+    keyword 必填：公司名称、公司 id、注册号或统一社会信用代码（也可用 filters.keyword）。
+    有分页：top_k 每页条数（最多 20），offset 翻页偏移。
+    """
+    f: dict[str, Any] = dict(filters or {})
+    if keyword:
+        f["keyword"] = keyword
+    f["offset"] = offset
+    try:
+        return _fmt(await _client().query(
+            "enterprise", "changeinfo", keyword,
+            top_k=top_k, filters=f,
+        ))
+    except DevnorsDataError as e:
+        return _err(e)
+
+
+@mcp.tool()
+async def enterprise_kt_announcement(
+    keyword: str,
+    top_k: int = 20,
+    offset: int = 0,
+    filters: dict | None = None,
+) -> dict[str, Any]:
+    """开庭公告。
+
+    keyword 必填：公司名称、公司 id、注册号或统一社会信用代码（也可用 filters.keyword）。
+    有分页：top_k 每页条数（最多 20），offset 翻页偏移。
+    """
+    f: dict[str, Any] = dict(filters or {})
+    if keyword:
+        f["keyword"] = keyword
+    f["offset"] = offset
+    try:
+        return _fmt(await _client().query(
+            "enterprise", "kt_announcement", keyword,
+            top_k=top_k, filters=f,
+        ))
+    except DevnorsDataError as e:
+        return _err(e)
+
+
+@mcp.tool()
+async def enterprise_court_announcement(
+    keyword: str,
+    top_k: int = 20,
+    offset: int = 0,
+    filters: dict | None = None,
+) -> dict[str, Any]:
+    """法院公告。
+
+    keyword 必填：公司名称、公司 id、注册号或统一社会信用代码（也可用 filters.keyword）。
+    有分页：top_k 每页条数（最多 20），offset 翻页偏移。
+    """
+    f: dict[str, Any] = dict(filters or {})
+    if keyword:
+        f["keyword"] = keyword
+    f["offset"] = offset
+    try:
+        return _fmt(await _client().query(
+            "enterprise", "court_announcement", keyword,
+            top_k=top_k, filters=f,
+        ))
+    except DevnorsDataError as e:
+        return _err(e)
+
+
+@mcp.tool()
+async def enterprise_court_register(
+    keyword: str,
+    top_k: int = 20,
+    offset: int = 0,
+    filters: dict | None = None,
+) -> dict[str, Any]:
+    """立案信息。
+
+    keyword 必填：公司名称、公司 id、注册号或统一社会信用代码（也可用 filters.keyword）。
+    有分页：top_k 每页条数（最多 20），offset 翻页偏移。
+    """
+    f: dict[str, Any] = dict(filters or {})
+    if keyword:
+        f["keyword"] = keyword
+    f["offset"] = offset
+    try:
+        return _fmt(await _client().query(
+            "enterprise", "court_register", keyword,
+            top_k=top_k, filters=f,
+        ))
+    except DevnorsDataError as e:
+        return _err(e)
+
+
+@mcp.tool()
+async def enterprise_punishment(
+    keyword: str,
+    top_k: int = 20,
+    offset: int = 0,
+    filters: dict | None = None,
+) -> dict[str, Any]:
+    """行政处罚。
+
+    keyword 必填：公司名称、公司 id、注册号或统一社会信用代码（也可用 filters.keyword）。
+    有分页：top_k 每页条数（最多 20），offset 翻页偏移。
+    """
+    f: dict[str, Any] = dict(filters or {})
+    if keyword:
+        f["keyword"] = keyword
+    f["offset"] = offset
+    try:
+        return _fmt(await _client().query(
+            "enterprise", "punishment", keyword,
+            top_k=top_k, filters=f,
+        ))
+    except DevnorsDataError as e:
+        return _err(e)
+
+
+@mcp.tool()
+async def enterprise_illegal(
+    keyword: str,
+    top_k: int = 20,
+    offset: int = 0,
+    filters: dict | None = None,
+) -> dict[str, Any]:
+    """严重违法。
+
+    keyword 必填：公司名称、公司 id、注册号或统一社会信用代码（也可用 filters.keyword）。
+    有分页：top_k 每页条数（最多 20），offset 翻页偏移。
+    """
+    f: dict[str, Any] = dict(filters or {})
+    if keyword:
+        f["keyword"] = keyword
+    f["offset"] = offset
+    try:
+        return _fmt(await _client().query(
+            "enterprise", "illegal", keyword,
+            top_k=top_k, filters=f,
+        ))
+    except DevnorsDataError as e:
+        return _err(e)
+
+
+@mcp.tool()
+async def enterprise_abnormalinfo(
+    keyword: str,
+    top_k: int = 20,
+    offset: int = 0,
+    filters: dict | None = None,
+) -> dict[str, Any]:
+    """经营异常。
+
+    keyword 必填：公司名称、公司 id、注册号或统一社会信用代码（也可用 filters.keyword）。
+    有分页：top_k 每页条数（最多 20），offset 翻页偏移。
+    """
+    f: dict[str, Any] = dict(filters or {})
+    if keyword:
+        f["keyword"] = keyword
+    f["offset"] = offset
+    try:
+        return _fmt(await _client().query(
+            "enterprise", "abnormalinfo", keyword,
+            top_k=top_k, filters=f,
+        ))
+    except DevnorsDataError as e:
+        return _err(e)
+
+
+@mcp.tool()
+async def enterprise_copy_reg(
+    keyword: str,
+    top_k: int = 20,
+    offset: int = 0,
+    filters: dict | None = None,
+) -> dict[str, Any]:
+    """软件著作权。
+
+    keyword 必填：公司名称、公司 id、注册号或统一社会信用代码（也可用 filters.keyword）。
+    有分页：top_k 每页条数（最多 20），offset 翻页偏移。
+    """
+    f: dict[str, Any] = dict(filters or {})
+    if keyword:
+        f["keyword"] = keyword
+    f["offset"] = offset
+    try:
+        return _fmt(await _client().query(
+            "enterprise", "copy_reg", keyword,
+            top_k=top_k, filters=f,
+        ))
+    except DevnorsDataError as e:
+        return _err(e)
+
+
+@mcp.tool()
+async def enterprise_copy_reg_works(
+    keyword: str,
+    top_k: int = 20,
+    offset: int = 0,
+    filters: dict | None = None,
+) -> dict[str, Any]:
+    """作品著作权。
+
+    keyword 必填：公司名称、公司 id、注册号或统一社会信用代码（也可用 filters.keyword）。
+    有分页：top_k 每页条数（最多 20），offset 翻页偏移。
+    """
+    f: dict[str, Any] = dict(filters or {})
+    if keyword:
+        f["keyword"] = keyword
+    f["offset"] = offset
+    try:
+        return _fmt(await _client().query(
+            "enterprise", "copy_reg_works", keyword,
+            top_k=top_k, filters=f,
+        ))
+    except DevnorsDataError as e:
+        return _err(e)
+
+
+@mcp.tool()
+async def enterprise_baseinfo_normal(
+    keyword: str,
     top_k: int = 1,
     filters: dict | None = None,
 ) -> dict[str, Any]:
-    """企业年报详情（filters.id = 年报详情ID，取自列表 hits[].id）。"""
+    """企业基本信息。
+
+    keyword 必填：公司名称、公司 id、注册号或统一社会信用代码（也可用 filters.keyword）。
+    无分页，返回一条。
+    """
     f: dict[str, Any] = dict(filters or {})
-    f["id"] = id
+    if keyword:
+        f["keyword"] = keyword
     try:
         return _fmt(await _client().query(
-            "enterprise", "annual_report_detail", id,
+            "enterprise", "baseinfo_normal", keyword,
             top_k=top_k, filters=f,
         ))
     except DevnorsDataError as e:
         return _err(e)
 
 
-
-
-
 @mcp.tool()
-async def enterprise_account_open(
-    id: str,
-    queryType: int | None = None,
+async def enterprise_company_info(
+    keyword: str,
     top_k: int = 1,
     filters: dict | None = None,
 ) -> dict[str, Any]:
-    """企业开户信息（filters.id → 开户银行/税号/电话/地址等）。
+    """上市公司企业简介。
 
-    id 必填：企业ID / 企业名称 / 统一社会信用代码（仅精准匹配）。
-    queryType 选填：不传默认企业ID；1=企业名称；2=统一社会信用代码。
+    keyword 必填：公司名称、公司 id、注册号或统一社会信用代码（也可用 filters.keyword）。
+    无分页，返回一条。
     """
     f: dict[str, Any] = dict(filters or {})
-    f["id"] = id
-    if queryType is not None:
-        f["queryType"] = queryType
+    if keyword:
+        f["keyword"] = keyword
     try:
         return _fmt(await _client().query(
-            "enterprise", "account_open", id,
+            "enterprise", "company_info", keyword,
             top_k=top_k, filters=f,
         ))
     except DevnorsDataError as e:
@@ -277,48 +588,24 @@ async def enterprise_account_open(
 
 
 @mcp.tool()
-async def enterprise_company_tag(
-    id: str,
-    queryType: int | None = None,
-    top_k: int = 1,
-    filters: dict | None = None,
-) -> dict[str, Any]:
-    """企业标签（filters.id → 企业画像/资质类标签等）。
-
-    id 必填：企业ID / 企业名称 / 统一社会信用代码（仅精准匹配）。
-    queryType 选填：不传默认企业ID；1=企业名称；2=统一社会信用代码。
-        """
-    f: dict[str, Any] = dict(filters or {})
-    f["id"] = id
-    if queryType is not None:
-        f["queryType"] = queryType
-    try:
-        return _fmt(await _client().query(
-            "enterprise", "company_tag", id,
-            top_k=top_k, filters=f,
-        ))
-    except DevnorsDataError as e:
-        return _err(e)
-
-
-@mcp.tool()
-async def enterprise_same_legal_company(
-    id: str,
-    top_k: int = 10,
+async def enterprise_stock_announcement(
+    keyword: str,
+    top_k: int = 20,
     offset: int = 0,
     filters: dict | None = None,
 ) -> dict[str, Any]:
-    """同法人企业（filters.id → 同法人关联企业列表）。
+    """上市公告。
 
-    id 必填：企业ID。
-    分页：top_k 每页条数，offset 翻页偏移（写入 filters.offset）。
+    keyword 必填：公司名称、公司 id、注册号或统一社会信用代码（也可用 filters.keyword）。
+    有分页：top_k 每页条数（最多 20），offset 翻页偏移。
     """
     f: dict[str, Any] = dict(filters or {})
-    f["id"] = id
+    if keyword:
+        f["keyword"] = keyword
     f["offset"] = offset
     try:
         return _fmt(await _client().query(
-            "enterprise", "same_legal_company", id,
+            "enterprise", "stock_announcement", keyword,
             top_k=top_k, filters=f,
         ))
     except DevnorsDataError as e:
@@ -326,27 +613,24 @@ async def enterprise_same_legal_company(
 
 
 @mcp.tool()
-async def enterprise_key_person(
-    id: str,
-    isHistory: int | None = None,
+async def enterprise_equity_change(
+    keyword: str,
     top_k: int = 20,
     offset: int = 0,
     filters: dict | None = None,
 ) -> dict[str, Any]:
-    """主要人员列表（filters.id → 姓名/职务/任职日期等）。
+    """股本变动。
 
-    id 必填：企业ID。
-    isHistory 选填：0=当前（默认），1=历史主要人员。
-    分页：top_k 每页条数，offset 翻页偏移（写入 filters.offset）。
+    keyword 必填：公司名称、公司 id、注册号或统一社会信用代码（也可用 filters.keyword）。
+    有分页：top_k 每页条数（最多 20），offset 翻页偏移。
     """
     f: dict[str, Any] = dict(filters or {})
-    f["id"] = id
+    if keyword:
+        f["keyword"] = keyword
     f["offset"] = offset
-    if isHistory is not None:
-        f["isHistory"] = isHistory
     try:
         return _fmt(await _client().query(
-            "enterprise", "key_person", id,
+            "enterprise", "equity_change", keyword,
             top_k=top_k, filters=f,
         ))
     except DevnorsDataError as e:
@@ -354,499 +638,28 @@ async def enterprise_key_person(
 
 
 @mcp.tool()
-async def enterprise_shareholder(
-    id: str,
+async def enterprise_bonus_info(
+    keyword: str,
     top_k: int = 20,
     offset: int = 0,
     filters: dict | None = None,
 ) -> dict[str, Any]:
-    """股东信息（filters.id → 股东名称/类型/持股比例/认缴实缴等）。
+    """分红情况。
 
-    id 必填：企业ID。
-    分页：top_k 每页条数，offset 翻页偏移（写入 filters.offset）。
+    keyword 必填：公司名称、公司 id、注册号或统一社会信用代码（也可用 filters.keyword）。
+    有分页：top_k 每页条数（最多 20），offset 翻页偏移。
     """
     f: dict[str, Any] = dict(filters or {})
-    f["id"] = id
+    if keyword:
+        f["keyword"] = keyword
     f["offset"] = offset
     try:
         return _fmt(await _client().query(
-            "enterprise", "shareholder", id,
+            "enterprise", "bonus_info", keyword,
             top_k=top_k, filters=f,
         ))
     except DevnorsDataError as e:
         return _err(e)
-
-
-@mcp.tool()
-async def enterprise_branch_org(
-    id: str,
-    top_k: int = 20,
-    offset: int = 0,
-    filters: dict | None = None,
-) -> dict[str, Any]:
-    """分支机构（filters.id → 分支机构名称/负责人/经营状态等）。
-
-    id 必填：企业ID。
-    分页：top_k 每页条数，offset 翻页偏移（写入 filters.offset）。
-    """
-    f: dict[str, Any] = dict(filters or {})
-    f["id"] = id
-    f["offset"] = offset
-    try:
-        return _fmt(await _client().query(
-            "enterprise", "branch_org", id,
-            top_k=top_k, filters=f,
-        ))
-    except DevnorsDataError as e:
-        return _err(e)
-
-
-@mcp.tool()
-async def enterprise_industrial_commercial_change(
-    id: str,
-    top_k: int = 20,
-    offset: int = 0,
-    changeItemKeywords: str | None = None,
-    filters: dict | None = None,
-) -> dict[str, Any]:
-    """工商变更（filters.id → 变更日期/项目/变更前/变更后等）。
-
-    id 必填：企业ID。
-    changeItemKeywords 选填：按变更项目关键词搜索。
-    分页：top_k 每页条数，offset 翻页偏移（写入 filters.offset）。
-    """
-    f: dict[str, Any] = dict(filters or {})
-    f["id"] = id
-    f["offset"] = offset
-    if changeItemKeywords is not None and str(changeItemKeywords).strip():
-        f["changeItemKeywords"] = str(changeItemKeywords).strip()
-    try:
-        return _fmt(await _client().query(
-            "enterprise", "industrial_commercial_change", id,
-            top_k=top_k, filters=f,
-        ))
-    except DevnorsDataError as e:
-        return _err(e)
-
-
-@mcp.tool()
-async def enterprise_taxpayer_basic(
-    id: str,
-    top_k: int = 1,
-    filters: dict | None = None,
-) -> dict[str, Any]:
-    """纳税人基本信息（filters.id → 纳税人资质/状态等）。
-
-    id 必填：企业ID。本接口无分页。
-    """
-    f: dict[str, Any] = dict(filters or {})
-    f["id"] = id
-    try:
-        return _fmt(await _client().query(
-            "enterprise", "taxpayer_basic", id,
-            top_k=top_k, filters=f,
-        ))
-    except DevnorsDataError as e:
-        return _err(e)
-
-
-@mcp.tool()
-async def enterprise_tax_credit_level(
-    id: str,
-    top_k: int = 20,
-    offset: int = 0,
-    filters: dict | None = None,
-) -> dict[str, Any]:
-    """信用等级（filters.id → 评价年份/信用等级等）。
-
-    id 必填：企业ID。
-    分页：top_k 每页条数，offset 翻页偏移（写入 filters.offset）。
-    """
-    f: dict[str, Any] = dict(filters or {})
-    f["id"] = id
-    f["offset"] = offset
-    try:
-        return _fmt(await _client().query(
-            "enterprise", "tax_credit_level", id,
-            top_k=top_k, filters=f,
-        ))
-    except DevnorsDataError as e:
-        return _err(e)
-
-
-@mcp.tool()
-async def enterprise_tax_illegal(
-    id: str,
-    top_k: int = 20,
-    offset: int = 0,
-    filters: dict | None = None,
-) -> dict[str, Any]:
-    """违法信息（filters.id → 欠税金额/公告时间等）。
-
-    id 必填：企业ID。
-    分页：top_k 每页条数，offset 翻页偏移（写入 filters.offset）。
-    """
-    f: dict[str, Any] = dict(filters or {})
-    f["id"] = id
-    f["offset"] = offset
-    try:
-        return _fmt(await _client().query(
-            "enterprise", "tax_illegal", id,
-            top_k=top_k, filters=f,
-        ))
-    except DevnorsDataError as e:
-        return _err(e)
-
-
-@mcp.tool()
-async def enterprise_tax_illegal_major(
-    id: str,
-    top_k: int = 20,
-    offset: int = 0,
-    filters: dict | None = None,
-) -> dict[str, Any]:
-    """重大违法列表（filters.id → 案件性质/公布日期/税务机关等）。
-
-    id 必填：企业ID。
-    分页：top_k 每页条数，offset 翻页偏移（写入 filters.offset）。
-    """
-    f: dict[str, Any] = dict(filters or {})
-    f["id"] = id
-    f["offset"] = offset
-    try:
-        return _fmt(await _client().query(
-            "enterprise", "tax_illegal_major", id,
-            top_k=top_k, filters=f,
-        ))
-    except DevnorsDataError as e:
-        return _err(e)
-
-
-@mcp.tool()
-async def enterprise_tax_illegal_major_detail(
-    id: str,
-    top_k: int = 1,
-    filters: dict | None = None,
-) -> dict[str, Any]:
-    """重大违法详情（filters.id → 纳税人/案件性质/违法事实/责任人等）。
-
-    id 必填：重大违法记录ID（取自重大违法列表 hits[].id）。本接口无分页。
-    """
-    f: dict[str, Any] = dict(filters or {})
-    f["id"] = id
-    try:
-        return _fmt(await _client().query(
-            "enterprise", "tax_illegal_major_detail", id,
-            top_k=top_k, filters=f,
-        ))
-    except DevnorsDataError as e:
-        return _err(e)
-
-
-@mcp.tool()
-async def enterprise_operation_except(
-    id: str,
-    top_k: int = 20,
-    offset: int = 0,
-    filters: dict | None = None,
-) -> dict[str, Any]:
-    """经营异常信息（filters.id → 列入/移出原因与机关等）。
-
-    id 必填：企业ID。
-    分页：top_k 每页条数，offset 翻页偏移（写入 filters.offset）。
-    """
-    f: dict[str, Any] = dict(filters or {})
-    f["id"] = id
-    f["offset"] = offset
-    try:
-        return _fmt(await _client().query(
-            "enterprise", "operation_except", id,
-            top_k=top_k, filters=f,
-        ))
-    except DevnorsDataError as e:
-        return _err(e)
-
-
-@mcp.tool()
-async def enterprise_admin_punishment(
-    id: str,
-    top_k: int = 20,
-    offset: int = 0,
-    filters: dict | None = None,
-) -> dict[str, Any]:
-    """行政处罚信息（filters.id → 公示日期/处罚内容/决定书文号等）。
-
-    id 必填：企业ID。
-    分页：top_k 每页条数，offset 翻页偏移（写入 filters.offset）。
-        """
-    f: dict[str, Any] = dict(filters or {})
-    f["id"] = id
-    f["offset"] = offset
-    try:
-        return _fmt(await _client().query(
-            "enterprise", "admin_punishment", id,
-            top_k=top_k, filters=f,
-        ))
-    except DevnorsDataError as e:
-        return _err(e)
-
-
-@mcp.tool()
-async def enterprise_judgment_list(
-    id: str,
-    top_k: int = 20,
-    offset: int = 0,
-    filters: dict | None = None,
-) -> dict[str, Any]:
-    """裁判文书列表（filters.id → 案件名称/案由/案号/原被告等）。
-
-    id 必填：企业ID。
-    分页：top_k 每页条数，offset 翻页偏移（写入 filters.offset）。
-        """
-    f: dict[str, Any] = dict(filters or {})
-    f["id"] = id
-    f["offset"] = offset
-    try:
-        return _fmt(await _client().query(
-            "enterprise", "judgment_list", id,
-            top_k=top_k, filters=f,
-        ))
-    except DevnorsDataError as e:
-        return _err(e)
-
-
-@mcp.tool()
-async def enterprise_court_notice_list(
-    id: str,
-    top_k: int = 20,
-    offset: int = 0,
-    filters: dict | None = None,
-) -> dict[str, Any]:
-    """法院公告列表（filters.id → 原告/被告/公告类型/法院/日期等）。
-
-    id 必填：企业ID。
-    分页：top_k 每页条数，offset 翻页偏移（写入 filters.offset）。
-        """
-    f: dict[str, Any] = dict(filters or {})
-    f["id"] = id
-    f["offset"] = offset
-    try:
-        return _fmt(await _client().query(
-            "enterprise", "court_notice_list", id,
-            top_k=top_k, filters=f,
-        ))
-    except DevnorsDataError as e:
-        return _err(e)
-
-
-@mcp.tool()
-async def enterprise_court_trial_list(
-    id: str,
-    top_k: int = 20,
-    offset: int = 0,
-    filters: dict | None = None,
-) -> dict[str, Any]:
-    """开庭公告列表（filters.id → 案号/原被告/法院/案由/开庭日期等）。
-
-    id 必填：企业ID。
-    分页：top_k 每页条数，offset 翻页偏移（写入 filters.offset）。
-        """
-    f: dict[str, Any] = dict(filters or {})
-    f["id"] = id
-    f["offset"] = offset
-    try:
-        return _fmt(await _client().query(
-            "enterprise", "court_trial_list", id,
-            top_k=top_k, filters=f,
-        ))
-    except DevnorsDataError as e:
-        return _err(e)
-
-
-@mcp.tool()
-async def enterprise_cases_info_list(
-    id: str,
-    top_k: int = 20,
-    offset: int = 0,
-    filters: dict | None = None,
-) -> dict[str, Any]:
-    """立案信息列表（filters.id → 案号/原被告/立案时间/状态/案由等）。
-
-    id 必填：企业ID。
-    分页：top_k 每页条数，offset 翻页偏移（写入 filters.offset）。
-        """
-    f: dict[str, Any] = dict(filters or {})
-    f["id"] = id
-    f["offset"] = offset
-    try:
-        return _fmt(await _client().query(
-            "enterprise", "cases_info_list", id,
-            top_k=top_k, filters=f,
-        ))
-    except DevnorsDataError as e:
-        return _err(e)
-
-
-@mcp.tool()
-async def enterprise_termination_case_list(
-    id: str,
-    type: str = "0",
-    top_k: int = 20,
-    offset: int = 0,
-    filters: dict | None = None,
-) -> dict[str, Any]:
-    """终本案件信息列表（filters.id → 终本案号/执行法院/标的等）。
-
-    id 必填：企业ID。
-    type 选填：0=当前终本（默认），1=历史终本（写入 filters.type）。
-    分页：top_k 每页条数，offset 翻页偏移（写入 filters.offset）。
-        """
-    f: dict[str, Any] = dict(filters or {})
-    f["id"] = id
-    f["type"] = type
-    f["offset"] = offset
-    try:
-        return _fmt(await _client().query(
-            "enterprise", "termination_case_list", id,
-            top_k=top_k, filters=f,
-        ))
-    except DevnorsDataError as e:
-        return _err(e)
-
-
-@mcp.tool()
-async def enterprise_serious_illegal(
-    id: str,
-    tag: str = "0",
-    top_k: int = 20,
-    offset: int = 0,
-    filters: dict | None = None,
-) -> dict[str, Any]:
-    """严重违法（filters.id → 违法类别/列入机关与日期/列入原因等）。
-
-    id 必填：企业ID。
-    tag 选填：0=严重违法/当前（默认），1=历史严重违法（写入 filters.tag）。
-    分页：top_k 每页条数，offset 翻页偏移（写入 filters.offset）。
-        """
-    f: dict[str, Any] = dict(filters or {})
-    f["id"] = id
-    f["tag"] = tag
-    f["offset"] = offset
-    try:
-        return _fmt(await _client().query(
-            "enterprise", "serious_illegal", id,
-            top_k=top_k, filters=f,
-        ))
-    except DevnorsDataError as e:
-        return _err(e)
-
-
-@mcp.tool()
-async def enterprise_exec_person(
-    id: str,
-    tag: str = "0",
-    top_k: int = 20,
-    offset: int = 0,
-    filters: dict | None = None,
-) -> dict[str, Any]:
-    """被执行人（filters.id → 案号/立案时间/执行标的/法院等）。
-
-    id 必填：企业ID。
-    tag 选填：0=被执行人/当前（默认），1=历史被执行人。
-    分页：top_k 每页条数，offset 翻页偏移。
-        """
-    f: dict[str, Any] = dict(filters or {})
-    f["id"] = id
-    f["tag"] = tag
-    f["offset"] = offset
-    try:
-        return _fmt(await _client().query(
-            "enterprise", "exec_person", id,
-            top_k=top_k, filters=f,
-        ))
-    except DevnorsDataError as e:
-        return _err(e)
-
-
-@mcp.tool()
-async def enterprise_breach_of_trust(
-    id: str,
-    tag: str = "0",
-    top_k: int = 20,
-    offset: int = 0,
-    filters: dict | None = None,
-) -> dict[str, Any]:
-    """失信被执行人（filters.id → 案号/履行情况/行为情形/法院等）。
-
-    id 必填：企业ID。
-    tag 选填：0=失信被执行人/当前（默认），1=历史失信被执行人。
-    分页：top_k 每页条数，offset 翻页偏移。
-        """
-    f: dict[str, Any] = dict(filters or {})
-    f["id"] = id
-    f["tag"] = tag
-    f["offset"] = offset
-    try:
-        return _fmt(await _client().query(
-            "enterprise", "breach_of_trust", id,
-            top_k=top_k, filters=f,
-        ))
-    except DevnorsDataError as e:
-        return _err(e)
-
-
-@mcp.tool()
-async def enterprise_listed_company(
-    id: str,
-    queryType: int | None = None,
-    top_k: int = 5,
-    filters: dict | None = None,
-) -> dict[str, Any]:
-    """上市信息（三大交易所；filters.id → 股票代码/简称/上市日期等）。
-
-    id 必填：企业ID / 企业名称 / 统一社会信用代码（仅精准匹配）。
-    queryType 选填：不传默认企业ID；1=企业名称；2=统一社会信用代码。
-    新三板请用 enterprise_listed_company_neeq。
-        """
-    f: dict[str, Any] = dict(filters or {})
-    f["id"] = id
-    if queryType is not None:
-        f["queryType"] = queryType
-    try:
-        return _fmt(await _client().query(
-            "enterprise", "listed_company", id,
-            top_k=top_k, filters=f,
-        ))
-    except DevnorsDataError as e:
-        return _err(e)
-
-
-@mcp.tool()
-async def enterprise_listed_company_neeq(
-    id: str,
-    queryType: int | None = None,
-    top_k: int = 1,
-    filters: dict | None = None,
-) -> dict[str, Any]:
-    """上市信息（新三板；filters.id → 股票代码/挂牌日期/市场分层等）。
-
-    id 必填：企业ID / 企业名称 / 统一社会信用代码（仅精准匹配）。
-    queryType 选填：不传默认企业ID；1=企业名称；2=统一社会信用代码。
-    三大交易所请用 enterprise_listed_company。
-        """
-    f: dict[str, Any] = dict(filters or {})
-    f["id"] = id
-    if queryType is not None:
-        f["queryType"] = queryType
-    try:
-        return _fmt(await _client().query(
-            "enterprise", "listed_company_neeq", id,
-            top_k=top_k, filters=f,
-        ))
-    except DevnorsDataError as e:
-        return _err(e)
-
-
 
 
 @mcp.tool()
@@ -900,6 +713,37 @@ async def cloud_web_search(
     try:
         return _fmt(await _client().query(
             "cloud", "web_search", query, top_k=top_k,
+        ))
+    except DevnorsDataError as e:
+        return _err(e)
+
+
+@mcp.tool()
+async def cloud_text_vector(
+    query: str | None = None,
+    text: str | None = None,
+    texts: list[str] | None = None,
+    embedding_type: str = "query",
+    model: str = "embo-01",
+    top_k: int = 1,
+) -> dict[str, Any]:
+    """文本转向量（语义检索 / 相似度计算）。
+
+    - 单文本可传 query 或 text；批量可传 texts。
+    - embedding_type：query（默认）或 db。
+    - 无分页；返回 hits[].vector。
+    """
+    filters: dict[str, Any] = {
+        "embedding_type": embedding_type,
+        "model": model,
+    }
+    if text:
+        filters["text"] = text
+    if texts:
+        filters["texts"] = texts
+    try:
+        return _fmt(await _client().query(
+            "cloud", "text_vector", query or text or "", top_k=top_k, filters=filters,
         ))
     except DevnorsDataError as e:
         return _err(e)
@@ -1100,16 +944,118 @@ async def research_scholar_detail(
 
 
 @mcp.tool()
+async def trade_hs_code_search(
+    query: str,
+    top_k: int = 10,
+    offset: int = 0,
+    highlight: bool = False,
+    filters: dict | None = None,
+) -> dict[str, Any]:
+    """海关编码查询（按编码或税则品名）。
+
+    有分页：top_k 每页条数，offset 翻页偏移。返回 HSCode/Name/Units 等。
+    """
+    f: dict[str, Any] = dict(filters or {})
+    f["offset"] = offset
+    f["highlight"] = highlight
+    try:
+        return _fmt(await _client().query(
+            "trade", "hs_code_search", query, top_k=top_k, filters=f,
+        ))
+    except DevnorsDataError as e:
+        return _err(e)
+
+
+@mcp.tool()
+async def trade_hs_code_detail(
+    query: str,
+    top_k: int = 1,
+    filters: dict | None = None,
+) -> dict[str, Any]:
+    """海关编码详情（10 位编码；可来自 trade_hs_code_search / trade_hs_classify）。
+
+    返回最惠国税率、增值税、申报要素、CT/RCEP、CIQ 等。无分页。
+    """
+    try:
+        return _fmt(await _client().query(
+            "trade", "hs_code_detail", query, top_k=top_k, filters=filters,
+        ))
+    except DevnorsDataError as e:
+        return _err(e)
+
+
+@mcp.tool()
+async def trade_hs_classify(
+    query: str,
+    top_k: int = 10,
+    offset: int = 0,
+    filterfailurecode: bool = False,
+    filters: dict | None = None,
+) -> dict[str, Any]:
+    """海关归类查询（按商品名称反查编码）。
+
+    有分页：top_k 每页条数，offset 翻页偏移。可选过滤过期编码。
+    """
+    f: dict[str, Any] = dict(filters or {})
+    f["offset"] = offset
+    f["filterfailurecode"] = filterfailurecode
+    try:
+        return _fmt(await _client().query(
+            "trade", "hs_classify", query, top_k=top_k, filters=f,
+        ))
+    except DevnorsDataError as e:
+        return _err(e)
+
+
+@mcp.tool()
+async def trade_hs_code_map(
+    query: str,
+    top_k: int = 1,
+    filters: dict | None = None,
+) -> dict[str, Any]:
+    """海关类目查询（10 位编码 → 所属类目与索引目录）。
+
+    返回 CategoryId/CategoryName/List/Count。无分页。
+    """
+    try:
+        return _fmt(await _client().query(
+            "trade", "hs_code_map", query, top_k=top_k, filters=filters,
+        ))
+    except DevnorsDataError as e:
+        return _err(e)
+
+
+@mcp.tool()
+async def trade_hs_code_updates(
+    query: str = "30d",
+    top_k: int = 20,
+    offset: int = 0,
+    range: str = "30d",
+    filters: dict | None = None,
+) -> dict[str, Any]:
+    """海关编码更新记录（按时间范围）。
+
+    range：7d / 30d / 3m。有分页：top_k 每页条数，offset 翻页偏移。
+    """
+    f: dict[str, Any] = dict(filters or {})
+    f["offset"] = offset
+    f["range"] = range or query or "30d"
+    try:
+        return _fmt(await _client().query(
+            "trade", "hs_code_updates", query or range or "30d",
+            top_k=top_k, filters=f,
+        ))
+    except DevnorsDataError as e:
+        return _err(e)
+
+
+@mcp.tool()
 async def data_query(domain: str, type: str, query: str = "", top_k: int = 5,
                      filters: dict | None = None) -> dict[str, Any]:
     """统一数据查询网关（一个 Key 调所有数据）。
 
-    - domain + type 组合（已上线 live）：
-      legal/*、content/*、enterprise/*、cloud/*、
-      research/paper_search|patent_search|journal_search|
-      paper_detail|patent_detail|journal_detail|
-      scholar_search|scholar_detail。
-    - query：自然语言检索词；top_k 1-100（未传时默认见 list_capabilities 各能力 default_top_k）；filters：按能力的结构化过滤（含 offset 翻页）。
+    - domain + type 只使用 list_capabilities 返回的 live 组合（企业域为 enterprise/search、enterprise/contact、enterprise/staff、enterprise/holder、enterprise/invest、enterprise/changeinfo、enterprise/kt_announcement、enterprise/court_announcement、enterprise/court_register、enterprise/punishment、enterprise/illegal、enterprise/abnormalinfo、enterprise/baseinfo_normal）。
+    - query：按能力含义不同（检索类多为自然语言词；企业类多为企业标识/企业ID 等，见 list_capabilities 各能力 query_desc）；top_k 1-100（未传时默认见 default_top_k）；filters：按能力的结构化过滤（含 offset 翻页）。
     - 未知 domain/type→code=invalid_capability；planned 域→code=not_implemented(见 list_capabilities)。
     - 完整 domain/type/filters/字段/示例的机器可读真源：用 list_capabilities 运行时自发现。
     """

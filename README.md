@@ -6,7 +6,7 @@ Use Devnors Data in MCP clients such as Codex, Claude Desktop, Cursor, WorkBuddy
 and other AI assistant tools.
 
 Devnors Data MCP helps your assistant discover available capabilities, inspect
-required parameters, and call legal / enterprise / content / research / express
+required parameters, and call legal / enterprise / content / research / trade / express
 APIs with your Devnors Data API Key.
 
 ## Supported Clients
@@ -112,7 +112,7 @@ Get company registration details for this credit code.
 ```
 
 ```text
-Check whether this company is on the dishonest judgment debtor list.
+List this company's administrative punishments and abnormal operation records.
 ```
 
 ```text
@@ -121,6 +121,10 @@ Suggest related keywords for "lawyer" on Baidu.
 
 ```text
 Track this express parcel with company code and tracking number.
+```
+
+```text
+Find the HS code for this product name and show tariff rates and declaration elements.
 ```
 
 ```text
@@ -155,36 +159,29 @@ error codes.
 | `content_keyword_word` | Long-tail keyword mining |
 | `content_bidword` | Website bidword mining |
 | `content_wechat_index_v2` | WeChat Index v2 (time series; billed per keyword) |
-| `enterprise_company_detail_v2` | Company registration details |
-| `enterprise_annual_report_list` | Annual report list |
-| `enterprise_annual_report_detail` | Annual report detail |
-| `enterprise_account_open` | Bank account opening info |
-| `enterprise_company_tag` | Company tags |
-| `enterprise_same_legal_company` | Companies with the same legal representative |
-| `enterprise_key_person` | Key persons |
-| `enterprise_shareholder` | Shareholders |
-| `enterprise_branch_org` | Branch organizations |
-| `enterprise_industrial_commercial_change` | Industrial & commercial changes |
-| `enterprise_taxpayer_basic` | Taxpayer basic info |
-| `enterprise_tax_credit_level` | Tax credit level |
-| `enterprise_tax_illegal` | Tax illegal records |
-| `enterprise_tax_illegal_major` | Major tax illegal list |
-| `enterprise_tax_illegal_major_detail` | Major tax illegal detail |
-| `enterprise_operation_except` | Operation exception records |
-| `enterprise_admin_punishment` | Administrative punishments |
-| `enterprise_judgment_list` | Judgment document list |
-| `enterprise_court_notice_list` | Court notice list |
-| `enterprise_court_trial_list` | Court trial notice list |
-| `enterprise_cases_info_list` | Case filing info list |
-| `enterprise_termination_case_list` | Termination case list |
-| `enterprise_serious_illegal` | Serious illegal records |
-| `enterprise_exec_person` | Enforcement debtor |
-| `enterprise_breach_of_trust` | Dishonest judgment debtor |
-| `enterprise_listed_company` | Listed company info |
-| `enterprise_listed_company_neeq` | Listed company info (NEEQ) |
+| `enterprise_search` | Search companies by name |
+| `enterprise_baseinfo_normal` | Company basic registration info |
+| `enterprise_contact` | Company contact info |
+| `enterprise_staff` | Key personnel |
+| `enterprise_holder` | Shareholders |
+| `enterprise_invest` | Outbound investments |
+| `enterprise_changeinfo` | Registration change records |
+| `enterprise_kt_announcement` | Court hearing announcements |
+| `enterprise_court_announcement` | Court announcements |
+| `enterprise_court_register` | Case filing info |
+| `enterprise_punishment` | Administrative punishments |
+| `enterprise_illegal` | Serious illegal records |
+| `enterprise_abnormalinfo` | Abnormal operation records |
+| `enterprise_copy_reg` | Software copyrights |
+| `enterprise_copy_reg_works` | Work copyrights |
+| `enterprise_company_info` | Listed company profile |
+| `enterprise_stock_announcement` | Listed company announcements |
+| `enterprise_equity_change` | Share capital changes |
+| `enterprise_bonus_info` | Dividend history |
 | `cloud_express` | Express tracking |
 | `cloud_express_com` | Express company code table |
 | `cloud_web_search` | Web search |
+| `cloud_text_vector` | Text embedding vectors |
 | `cloud_invoice_ocr` | Invoice OCR |
 | `research_paper_search` | Academic paper search |
 | `research_patent_search` | Patent search |
@@ -194,6 +191,11 @@ error codes.
 | `research_journal_detail` | Journal / conference detail |
 | `research_scholar_search` | Scholar search |
 | `research_scholar_detail` | Scholar detail |
+| `trade_hs_code_search` | HS code search (by code or tariff name) |
+| `trade_hs_code_detail` | HS code detail (tariff rates, declaration elements) |
+| `trade_hs_classify` | HS classification by product name |
+| `trade_hs_code_map` | HS code category lookup |
+| `trade_hs_code_updates` | HS code update records |
 | `data_query` | Unified entry for any domain + type |
 
 ## Billing and Errors

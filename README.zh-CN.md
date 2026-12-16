@@ -5,7 +5,7 @@
 在 Codex、Claude Desktop、Cursor、WorkBuddy 等 MCP 客户端中使用 Devnors Data。
 
 Devnors Data MCP 可以帮助你的 AI 助手发现可用能力、查看所需参数，并用你的
-API Key 调用法律 / 企业 / 内容 / 学术研究 / 快递等接口。
+API Key 调用法律 / 企业 / 内容 / 学术研究 / 外贸 / 快递等接口。
 
 ## 支持的客户端
 
@@ -107,7 +107,7 @@ DEVNORS_DATA_BASE_URL=https://data.devnors.com
 ```
 
 ```text
-核查这家公司是否被列入失信被执行人。
+查这家公司的行政处罚和经营异常记录。
 ```
 
 ```text
@@ -116,6 +116,10 @@ DEVNORS_DATA_BASE_URL=https://data.devnors.com
 
 ```text
 用快递公司编号和运单号查物流。
+```
+
+```text
+按商品名称查海关编码，并给出税率和申报要素。
 ```
 
 ```text
@@ -149,36 +153,29 @@ AI 助手可以先调用 `list_capabilities`，说明必填参数，在你提供
 | `content_keyword_word` | 海量长尾词挖掘 |
 | `content_bidword` | 网站竞价词挖掘 |
 | `content_wechat_index_v2` | 微信指数 v2（时间序列；按词计费） |
-| `enterprise_company_detail_v2` | 企业工商信息 |
-| `enterprise_annual_report_list` | 企业年报列表 |
-| `enterprise_annual_report_detail` | 企业年报详情 |
-| `enterprise_account_open` | 企业开户信息 |
-| `enterprise_company_tag` | 企业标签 |
-| `enterprise_same_legal_company` | 同法人企业 |
-| `enterprise_key_person` | 主要人员列表 |
-| `enterprise_shareholder` | 股东信息 |
-| `enterprise_branch_org` | 分支机构 |
-| `enterprise_industrial_commercial_change` | 工商变更 |
-| `enterprise_taxpayer_basic` | 纳税人基本信息 |
-| `enterprise_tax_credit_level` | 信用等级 |
-| `enterprise_tax_illegal` | 违法信息 |
-| `enterprise_tax_illegal_major` | 重大违法列表 |
-| `enterprise_tax_illegal_major_detail` | 重大违法详情 |
-| `enterprise_operation_except` | 经营异常信息 |
-| `enterprise_admin_punishment` | 行政处罚信息 |
-| `enterprise_judgment_list` | 裁判文书列表 |
-| `enterprise_court_notice_list` | 法院公告列表 |
-| `enterprise_court_trial_list` | 开庭公告列表 |
-| `enterprise_cases_info_list` | 立案信息列表 |
-| `enterprise_termination_case_list` | 终本案件信息列表 |
-| `enterprise_serious_illegal` | 严重违法 |
-| `enterprise_exec_person` | 被执行人 |
-| `enterprise_breach_of_trust` | 失信被执行人 |
-| `enterprise_listed_company` | 上市信息 |
-| `enterprise_listed_company_neeq` | 上市信息（新三板） |
+| `enterprise_search` | 搜索企业列表 |
+| `enterprise_baseinfo_normal` | 企业基本信息 |
+| `enterprise_contact` | 企业联系方式 |
+| `enterprise_staff` | 主要人员 |
+| `enterprise_holder` | 企业股东 |
+| `enterprise_invest` | 对外投资 |
+| `enterprise_changeinfo` | 变更记录 |
+| `enterprise_kt_announcement` | 开庭公告 |
+| `enterprise_court_announcement` | 法院公告 |
+| `enterprise_court_register` | 立案信息 |
+| `enterprise_punishment` | 行政处罚 |
+| `enterprise_illegal` | 严重违法 |
+| `enterprise_abnormalinfo` | 经营异常 |
+| `enterprise_copy_reg` | 软件著作权 |
+| `enterprise_copy_reg_works` | 作品著作权 |
+| `enterprise_company_info` | 上市公司企业简介 |
+| `enterprise_stock_announcement` | 上市公告 |
+| `enterprise_equity_change` | 股本变动 |
+| `enterprise_bonus_info` | 分红情况 |
 | `cloud_express` | 快递物流查询 |
 | `cloud_express_com` | 快递公司编号对照 |
 | `cloud_web_search` | 联网搜索 |
+| `cloud_text_vector` | 文本转向量 |
 | `cloud_invoice_ocr` | 发票 OCR 识别 |
 | `research_paper_search` | 论文搜索 |
 | `research_patent_search` | 专利搜索 |
@@ -188,6 +185,11 @@ AI 助手可以先调用 `list_capabilities`，说明必填参数，在你提供
 | `research_journal_detail` | 期刊/会议详情 |
 | `research_scholar_search` | 学者搜索 |
 | `research_scholar_detail` | 学者详情 |
+| `trade_hs_code_search` | 海关编码查询 |
+| `trade_hs_code_detail` | 海关编码详情 |
+| `trade_hs_classify` | 海关归类查询 |
+| `trade_hs_code_map` | 海关类目查询 |
+| `trade_hs_code_updates` | 海关编码更新记录 |
 | `data_query` | 统一入口：任意 `domain` + `type` + `filters` 查询 |
 
 ## 计费与错误
