@@ -1,0 +1,30 @@
+name: Feature request / 功能建议
+description: Suggest a new tool, a data capability or a change to the MCP server / 建议新工具、新数据能力或 MCP Server 改进
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area / 涉及范围
+      options:
+        - New MCP tool or a change to a tool / 新增或改进 MCP 工具
+        - New data capability or field / 新数据能力或字段
+        - Support for an MCP client or transport / MCP 客户端或传输方式支持
+        - Docs and setup guides / 文档与接入指南
+        - Other / 其他
+    validations:
+      required: true
+  - type: textarea
+    id: use-case
+    attributes:
+      label: What are you trying to do? / 你想解决什么问题？
+      description: Describe the use case, for example the agent or workflow you are building and the MCP client you use. / 描述使用场景，例如你在构建的 Agent 或工作流，以及所用的 MCP 客户端。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution / 建议方案
+      description: The tool name and arguments you would like, the data you need, or an example prompt. / 期望的工具名和参数、需要的数据或示例提示词。
+    validations:
+      required: false
