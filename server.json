@@ -1,0 +1,64 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.DevnorsAI/devnors-data",
+  "title": "Devnors Data",
+  "description": "China legal, company, customs, patent, tender & gaokao data for AI agents · 裁判文书/法律法规/企业工商/HS编码",
+  "version": "0.4.0",
+  "websiteUrl": "https://data.devnors.com",
+  "repository": {
+    "url": "https://github.com/DevnorsAI/devnors-data-mcp",
+    "source": "github",
+    "id": "1310716843"
+  },
+  "icons": [
+    {
+      "src": "https://data.devnors.com/static/devnors-mark.png",
+      "mimeType": "image/png",
+      "sizes": ["770x761"]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://data.devnors.com/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Devnors Data API Key sent as a Bearer token (create one at https://data.devnors.com/console). 在控制台创建 API Key，以 Bearer 方式传入。",
+          "isRequired": true,
+          "isSecret": true,
+          "value": "Bearer {devnors_api_key}",
+          "variables": {
+            "devnors_api_key": {
+              "description": "Devnors Data API Key (devnors_sk_...)",
+              "isRequired": true,
+              "isSecret": true,
+              "placeholder": "devnors_sk_live_..."
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "devnors-mcp",
+      "version": "0.4.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "DEVNORS_API_KEY",
+          "description": "Devnors Data API Key (create one at https://data.devnors.com/console). 在控制台创建的 API Key。",
+          "isRequired": true,
+          "isSecret": true,
+          "placeholder": "devnors_sk_live_..."
+        }
+      ]
+    }
+  ]
+}

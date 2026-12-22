@@ -1,0 +1,17 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Docs / 文档
+    url: https://data.devnors.com/docs/usage
+    about: API reference, capabilities, filters and error codes. / 接口文档、能力列表、筛选参数与错误码。
+  - name: SDK and MCP setup / SDK 与 MCP 接入
+    url: https://data.devnors.com/docs/sdk
+    about: Connect the remote or local MCP server to your client. / 在客户端中接入远程或本地 MCP Server。
+  - name: Account and billing (signed-in users) / 账户与计费（已登录用户）
+    url: https://data.devnors.com/console
+    about: Console → 反馈意见 (feedback tickets). / 在控制台的“反馈意见”页提交工单。
+  - name: Security vulnerability / 安全漏洞
+    url: https://github.com/DevnorsAI/devnors-data-mcp/security/advisories/new
+    about: Report it privately, not in a public issue. / 请私下报告，不要公开提 Issue。
+  - name: Python SDK issues / Python SDK 问题
+    url: https://github.com/DevnorsAI/devnors-data-python/issues
+    about: Problems with the devnors-data package itself. / devnors-data 包本身的问题。

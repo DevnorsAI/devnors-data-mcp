@@ -1,0 +1,129 @@
+name: Publish to PyPI and the MCP Registry
+
+# Runs when a version tag such as v0.4.1 is pushed. Uploads use PyPI trusted publishing
+# (OIDC), and the MCP Registry login uses GitHub OIDC, so no token is stored in the repository.
+#
+# One-time setup by a maintainer:
+#   1. On PyPI, project devnors-mcp → Settings → Publishing → add a GitHub trusted publisher:
+#      owner DevnorsAI, repository devnors-data-mcp, workflow publish.yml, environment pypi.
+#   2. On GitHub, Settings → Environments → create the environment "pypi"
+#      (optionally require a reviewer before it runs).
+#   The MCP Registry needs no setup: GitHub OIDC from a DevnorsAI repository grants
+#   the io.github.DevnorsAI/* namespace.
+#
+# Release steps: bump __version__ in devnors_mcp/__init__.py and both "version" fields in
+# server.json, move the CHANGELOG [Unreleased] notes under the new version, merge, then push
+# the tag vX.Y.Z. README.md must keep the line <!-- mcp-name: io.github.DevnorsAI/devnors-data -->,
+# because the registry looks for it on PyPI.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build distributions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install build tools
+        run: python -m pip install --upgrade build twine jsonschema
+      # Links point at the tag, so this release's PyPI page keeps working when files move on main.
+      - name: Rewrite README links for PyPI
+        run: python scripts/pypi_readme.py --repo DevnorsAI/devnors-data-mcp --ref "${GITHUB_REF_NAME}"
+      - name: Check that the tag, __version__ and server.json agree
+        run: python scripts/check_registry_metadata.py --tag "${GITHUB_REF_NAME}"
+      - name: Build sdist and wheel
+        run: |
+          python -m build
+          python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    name: Upload to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/devnors-mcp/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          # Tagging a version that is already on PyPI (such as v0.4.0) then uploads nothing.
+          skip-existing: true
+
+  registry:
+    name: Publish server.json to the MCP Registry
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.41
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+      # The registry reads the PyPI release and rejects it unless its README has the mcp-name line.
+      - name: Wait for the PyPI release and check its README
+        timeout-minutes: 10
+        run: |
+          python3 - <<'PY'
+          import json, time, urllib.error, urllib.request
+
+          server = json.load(open("server.json", encoding="utf-8"))
+          for pkg in server.get("packages", []):
+              if pkg.get("registryType") != "pypi":
+                  continue
+              url = f"https://pypi.org/pypi/{pkg['identifier']}/{pkg['version']}/json"
+              while True:
+                  try:
+                      with urllib.request.urlopen(url, timeout=10) as resp:
+                          readme = json.load(resp)["info"].get("description") or ""
+                      break
+                  except urllib.error.HTTPError as e:
+                      if e.code != 404:
+                          raise
+                  print("Waiting for", url, flush=True)
+                  time.sleep(15)
+              if f"mcp-name: {server['name']}" not in readme:
+                  raise SystemExit(
+                      f"::error::The PyPI README of {pkg['identifier']} {pkg['version']} has no "
+                      f"'mcp-name: {server['name']}' line, so the MCP Registry would reject it."
+                  )
+              print("Found", url)
+          PY
+      - name: Log in to the MCP Registry
+        run: ./mcp-publisher login github-oidc
+      - name: Publish server.json
+        run: ./mcp-publisher publish

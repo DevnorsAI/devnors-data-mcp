@@ -1,0 +1,74 @@
+name: Bug report / 问题反馈
+description: The MCP server or one of its tools does not behave as documented / MCP Server 或工具的行为与文档不符
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Never paste your API key (`devnors_sk_...`), including the `Authorization` header or `DEVNORS_API_KEY` in your client config. For account or billing questions, signed-in users can open a feedback ticket in the [console](https://data.devnors.com/console). Report security issues privately, see [SECURITY.md](https://github.com/DevnorsAI/devnors-data-mcp/blob/main/.github/SECURITY.md).
+        请勿粘贴 API Key（`devnors_sk_...`），客户端配置里的 `Authorization` 请求头和 `DEVNORS_API_KEY` 也要删掉。账户或计费问题，已登录用户可在[控制台](https://data.devnors.com/console)提交反馈工单。安全问题请私下报告，见 [SECURITY.md](https://github.com/DevnorsAI/devnors-data-mcp/blob/main/.github/SECURITY.md)。
+  - type: dropdown
+    id: transport
+    attributes:
+      label: How do you connect? / 接入方式
+      options:
+        - Remote server, https://data.devnors.com/mcp (Streamable HTTP) / 远程服务
+        - Local server, devnors-mcp from PyPI (stdio) / 本地服务（stdio）
+        - Not sure / 不确定
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: MCP client and version / MCP 客户端及版本
+      description: The app or agent framework that connects to the server. / 连接本服务的应用或 Agent 框架。
+      placeholder: e.g. Claude Desktop, Cursor, Codex, Cherry Studio
+    validations:
+      required: true
+  - type: input
+    id: server-version
+    attributes:
+      label: devnors-mcp version (local server only) / devnors-mcp 版本（仅本地服务）
+      description: '`pip show devnors-mcp`, or the version pinned in your config. Leave empty for the remote server. / 远程服务可不填。'
+      placeholder: 0.4.0
+    validations:
+      required: false
+  - type: input
+    id: environment
+    attributes:
+      label: OS, and Python version for the local server / 操作系统，本地服务另附 Python 版本
+      placeholder: macOS 15, Python 3.12
+    validations:
+      required: false
+  - type: textarea
+    id: config
+    attributes:
+      label: MCP client config, with the key removed / MCP 客户端配置（删掉 Key）
+      description: The `devnors-data` entry from your client's MCP config. / 客户端 MCP 配置中 devnors-data 这一段。
+      render: json
+    validations:
+      required: false
+  - type: textarea
+    id: call
+    attributes:
+      label: Tool call / 工具调用
+      description: The tool name and arguments the agent sent, or the prompt that triggered it. / 智能体调用的工具名和参数，或触发调用的提示词。
+      placeholder: |
+        legal_law_search
+        {"query": "...", "top_k": 5}
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened / 实际结果
+      description: The tool result (its `code`, `error` and `request_id`), or the client's error message or log. / 工具返回的 code、error 和 request_id，或客户端的报错与日志。
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected / 期望结果
+    validations:
+      required: false

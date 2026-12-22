@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: pytest (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e . pytest
+      # tests/test_server.py skips itself when `mcp` cannot be imported, so fail here instead.
+      - name: Import the server
+        run: python -c "import devnors_mcp.server"
+      - name: Test
+        run: python -m pytest -q
+
+  build:
+    name: Build and check package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install build tools
+        run: python -m pip install --upgrade build twine jsonschema
+      # PyPI does not resolve relative paths, so the README that goes into the
+      # package gets absolute GitHub URLs (the publish workflow does the same).
+      - name: Rewrite README links for PyPI
+        run: python scripts/pypi_readme.py --repo DevnorsAI/devnors-data-mcp
+      - name: Check server.json and glama.json
+        run: python scripts/check_registry_metadata.py
+      - name: Build sdist and wheel
+        run: python -m build
+      - name: Check metadata
+        run: python -m twine check --strict dist/*
+      - name: Import the server from the installed wheel
+        run: |
+          python -m venv "$RUNNER_TEMP/wheel-env"
+          "$RUNNER_TEMP/wheel-env/bin/python" -m pip install dist/*.whl
+          "$RUNNER_TEMP/wheel-env/bin/python" -c "import devnors_mcp, devnors_mcp.server; print('devnors-mcp', devnors_mcp.__version__)"
+          test -x "$RUNNER_TEMP/wheel-env/bin/devnors-mcp"
